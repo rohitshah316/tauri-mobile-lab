@@ -4,11 +4,16 @@ fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
 }
 
+#[tauri::command]
+fn process_data(name:String,age: u32)->String{
+    format!("Hello {}, you are {} years old. Nex year you will be {}.",name,age,age+1)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .invoke_handler(tauri::generate_handler![greet, process_data])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

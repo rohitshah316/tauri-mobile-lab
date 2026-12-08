@@ -1,51 +1,57 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
 import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+import { useState } from "react";
+const App = () => {
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
+  const [message,setMessage]=useState("");
   const [name, setName] = useState("");
+  const [age,setAge]=useState(0);
+  const [result,setResult]=useState("");
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+
+  const greetRust=async()=>{
+    const res=await invoke("greet",{name:"Alex"});
+
+    setMessage(res as string);
+  }
+
+  const processData=async()=>{
+    const res=await invoke<string>("process_data",{
+      name:name,
+      age:age,
+    })
+
+    setResult(res as string);
   }
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
+    <div>
+      <h1>Rust Command Playground</h1>
+      <div>
+        <label>Name:</label>
         <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
         />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
-  );
+      </div>
+
+      <div>
+        <label>Age:</label>
+        <input
+          type="number"
+          value={age}
+          onChange={(e) => setAge(Number(e.target.value))}
+        />
+      </div>
+
+      <button onClick={processData}>
+        Process with Rust
+      </button>
+
+      <h3>Rust Response:</h3>
+      <p>{result}</p>
+    </div>
+  )
 }
 
-export default App;
+export default App
