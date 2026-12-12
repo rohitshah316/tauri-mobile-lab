@@ -1,12 +1,17 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
+// #[tauri::command]
+// fn greet(name: &str) -> String {
+//     format!("Hello, {}! You've been greeted from Rust!", name)
+// }
 
 #[tauri::command]
 fn process_data(name:String,age: u32)->String{
     format!("Hello {}, you are {} years old. Nex year you will be {}.",name,age,age+1)
+}
+
+#[tauri::command]
+fn greet(name: String)->String{
+    format!("Hello, {}!",name)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
