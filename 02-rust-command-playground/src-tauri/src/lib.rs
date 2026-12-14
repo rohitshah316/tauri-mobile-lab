@@ -14,11 +14,16 @@ fn greet(name: String)->String{
     format!("Hello, {}!",name)
 }
 
+#[tauri::command]
+fn calculate_total(price: f64, quantity: u32) -> f64 {
+    price * quantity as f64
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet, process_data])
+        .invoke_handler(tauri::generate_handler![greet, process_data,calculate_total])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
