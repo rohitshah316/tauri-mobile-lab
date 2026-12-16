@@ -1,51 +1,58 @@
+import { isPermissionGranted, requestPermission, sendNotification } from "@tauri-apps/plugin-notification";
 import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+const App = () => {
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+  const [status,setStatus]=useState("Ready");
+  const [loading, setLoading]=useState(false);
+
+  const handleNotification=async()=>{
+    try{
+      setLoading(true);
+      setStatus("checking notification permission...");
+
+      let permissionGranted=await isPermissionGranted();
+
+      if(!permissionGranted){
+        const permission =await requestPermission();
+        permissionGranted=permission==="granted";;
+      }
+
+
+      if(!permissionGranted){
+        setStatus("Notificaiotn permission denied!");
+        return;
+      }
+
+      sendNotification({
+        title:"Hello from Tauri!",
+        body:"Your first native notfiication is working! hooo hoo haha",
+      });
+
+      setStatus("Notificaition sent successfully!")
+    }catch(err){
+      console.error("Notification Error:",err);
+      setStatus(`Error: ${String(err)}`);
+    }finally{
+      setLoading(false);
+    }
   }
-
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
+    <main style={{ padding: "40px", textAlign: "center" }}>
+      <h1>Tauri Native Plugin Demo</h1>
 
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
+      <p>Project 3: Notification Plugin</p>
 
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
+      <button
+        onClick={handleNotification}
+        disabled={loading}
       >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
+        {loading ? "Sending..." : "Send Notification"}
+      </button>
+
+      <p>Status: {status}</p>
     </main>
-  );
+  )
 }
 
-export default App;
+export default App
